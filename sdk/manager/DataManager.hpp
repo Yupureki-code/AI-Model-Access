@@ -2,8 +2,10 @@
 #define DATA_MANAGER_HPP
 
 #include <string>
+#include <vector>
 #include <sqlite3.h>
 #include <Logger/logstrategy.h>
+#include "comm/comm.hpp"
 
 namespace ns_ai_access
 {
@@ -128,6 +130,15 @@ namespace ns_ai_access
         {
             return _db;
         }
+
+        bool CreateSession(const Session& session);
+        Session GetSession(const std::string& session_id);
+        std::vector<Session> ListSessions();
+        bool DeleteSession(const std::string& session_id);
+        bool UpdateSessionTimestamp(const std::string& session_id);
+
+        bool AddMessage(const std::string& session_id, const Message& msg);
+        std::vector<Message> GetMessages(const std::string& session_id);
 
     private:
         sqlite3* _db;

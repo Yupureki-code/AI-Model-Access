@@ -33,6 +33,7 @@ add_library(ai_sdk STATIC
     comm/comm.hpp
     providers/DeepSeekProvider.hpp
     providers/OllamaProvider.hpp
+    manager/DataManager.cpp
 )
 
 target_include_directories(ai_sdk PUBLIC

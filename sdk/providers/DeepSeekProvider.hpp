@@ -12,14 +12,13 @@ namespace ns_ai_access
     class DeepSeekProvider : public LLMProvider
     {
     public:
-        void Init(const std::string& model_name,const std::string& endpoint,const Config& config,bool isremote = true)override
+        void Init(const std::string& model_name,const std::string& endpoint,const Config& config)override
         {
             _model.provider = DEEPSEEK;
             _model.model_name = model_name;
             _model.endpoint = endpoint;
             _config = config;
-            if(isremote)
-                _api_key = getenv("DEEPSEEK_API_KEY");
+            _api_key = getenv("DEEPSEEK_API_KEY");
             _is_init = true;
         }
         std::string SendMessage(const std::vector<Message>& messages)override
@@ -59,5 +58,7 @@ namespace ns_ai_access
                 logger(ns_log::ERROR)<<"json解析失败,没有正文!";
             return in;
         }
+    private:
+        std::string _api_key;
     };
 };

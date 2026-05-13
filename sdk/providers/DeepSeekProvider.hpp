@@ -58,6 +58,15 @@ namespace ns_ai_access
                 logger(ns_log::ERROR)<<"json解析失败,没有正文!";
             return in;
         }
+        std::string SendMessageStream(const std::vector<Message>& messages)override
+        {
+            std::string result = SendMessage(messages);
+            if (_cb) {
+                _cb(result, false);
+                _cb("", true);
+            }
+            return result;
+        }
     private:
         std::string _api_key;
     };

@@ -11,3 +11,8 @@ target_link_libraries(test_main PRIVATE GTest::gtest)
 add_executable(test_example test_example.cpp)
 target_link_libraries(test_example PRIVATE GTest::gtest_main ai_sdk)
 gtest_discover_tests(test_example)
+
+# test_data_manager — DataManager CRUD unit tests
+add_executable(test_data_manager test_data_manager.cpp)
+target_link_libraries(test_data_manager PRIVATE GTest::gtest_main ai_sdk)
+gtest_discover_tests(test_data_manager)

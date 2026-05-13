@@ -34,6 +34,8 @@ add_library(ai_sdk STATIC
     providers/DeepSeekProvider.hpp
     providers/OllamaProvider.hpp
     manager/DataManager.cpp
+    manager/SessionManager.hpp
+    manager/SessionManager.cpp
 )
 
 target_include_directories(ai_sdk PUBLIC

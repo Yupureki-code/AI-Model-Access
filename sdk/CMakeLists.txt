@@ -1,12 +1,37 @@
 # ---- Dependencies ----
 find_package(OpenSSL REQUIRED)
 find_package(Threads REQUIRED)
+find_package(ZLIB REQUIRED)
 
 # zstd: required by httplib config (target zstd::libzstd_shared aliased to zstd::libzstd)
 find_package(zstd REQUIRED)
 if(NOT TARGET zstd::libzstd AND TARGET zstd::libzstd_shared)
     add_library(zstd::libzstd ALIAS zstd::libzstd_shared)
 endif()
+
+# Brotli: httplib references Brotli::common, Brotli::encoder, Brotli::decoder
+find_package(PkgConfig REQUIRED)
+if(NOT TARGET Brotli::common)
+    pkg_check_modules(BROTLI_COMMON libbrotlicommon IMPORTED_TARGET)
+    if(BROTLI_COMMON_FOUND)
+        add_library(Brotli::common ALIAS PkgConfig::BROTLI_COMMON)
+    else()
+        message(WARNING "Brotli common not found — httplib builds may use fallback")
+    endif()
+endif()
+if(NOT TARGET Brotli::encoder)
+    pkg_check_modules(BROTLI_ENCODER libbrotlienc IMPORTED_TARGET)
+    if(BROTLI_ENCODER_FOUND)
+        add_library(Brotli::encoder ALIAS PkgConfig::BROTLI_ENCODER)
+    endif()
+endif()
+if(NOT TARGET Brotli::decoder)
+    pkg_check_modules(BROTLI_DECODER libbrotlidec IMPORTED_TARGET)
+    if(BROTLI_DECODER_FOUND)
+        add_library(Brotli::decoder ALIAS PkgConfig::BROTLI_DECODER)
+    endif()
+endif()
+# ZLIB::ZLIB is already created by find_package(ZLIB)
 
 # httplib: header-only with cmake config
 find_package(httplib REQUIRED)
@@ -36,6 +61,7 @@ add_library(ai_sdk STATIC
     manager/DataManager.cpp
     manager/SessionManager.hpp
     manager/SessionManager.cpp
+    manager/LLMManager.cpp
 )
 
 target_include_directories(ai_sdk PUBLIC

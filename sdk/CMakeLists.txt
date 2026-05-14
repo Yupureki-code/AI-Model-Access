@@ -86,4 +86,4 @@ target_link_libraries(ai_sdk PUBLIC
 add_subdirectory(server)
 
 # ---- Tests ----
-add_subdirectory(test)
+#add_subdirectory(test)

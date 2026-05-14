@@ -3,6 +3,7 @@
 
 using namespace ns_ai_access;
 
+/// 测试用假 LLM 提供者，模拟同步和流式响应
 class FakeLLMProvider : public LLMProvider {
 public:
     std::vector<Message> last_messages;
@@ -16,16 +17,18 @@ public:
         _is_init          = true;
     }
 
-    std::string SendMessage(const std::vector<Message>& messages) override {
+    bool SendMessage(const std::vector<Message>& messages, std::string* reply) override {
         last_messages = messages;
-        return return_value;
+        *reply = return_value;
+        return true;
     }
 
-    std::string SendMessageStream(const std::vector<Message>& messages) override {
+    bool SendMessageStream(const std::vector<Message>& messages, std::string* reply) override {
         last_messages = messages;
         if (_cb) _cb(return_value, false);
         if (_cb) _cb("", true);
-        return return_value;
+        *reply = return_value;
+        return true;
     }
 };
 
@@ -45,16 +48,14 @@ static std::vector<Message> BuildTestMessageList(
     return result;
 }
 
-TEST(LLMManagerTest, CreateProviderDeepSeekReturnsNonNull) {
+TEST(LLMManagerTest, CreateProviderDeepSeekReturnsTrue) {
     LLMManager manager;
-    auto provider = manager.CreateProvider(DEEPSEEK);
-    EXPECT_NE(provider, nullptr);
+    EXPECT_TRUE(manager.CreateProvider(DEEPSEEK, "deepseek-chat", "https://api.deepseek.com"));
 }
 
-TEST(LLMManagerTest, CreateProviderOllamaReturnsNonNull) {
+TEST(LLMManagerTest, CreateProviderOllamaReturnsTrue) {
     LLMManager manager;
-    auto provider = manager.CreateProvider(OLLAMA);
-    EXPECT_NE(provider, nullptr);
+    EXPECT_TRUE(manager.CreateProvider(OLLAMA, "llama3.2", "http://localhost:11434"));
 }
 
 TEST(LLMManagerTest, SendMessageCallsProviderWithCorrectMessages) {
@@ -72,7 +73,8 @@ TEST(LLMManagerTest, SendMessageCallsProviderWithCorrectMessages) {
     provider.Init("deepseek-chat", "https://api.deepseek.com", Config());
 
     auto messages = BuildTestMessageList("", session, "Tell me more");
-    std::string reply = provider.SendMessage(messages);
+    std::string reply;
+    provider.SendMessage(messages, &reply);
 
     EXPECT_EQ(reply, "fake response");
     ASSERT_EQ(provider.last_messages.size(), 3);
@@ -99,7 +101,8 @@ TEST(LLMManagerTest, SystemPromptAppearsAsFirstMessage) {
 
     auto messages = BuildTestMessageList(
         "You are a helpful assistant.", session, "How are you?");
-    provider.SendMessage(messages);
+    std::string reply;
+    provider.SendMessage(messages, &reply);
 
     ASSERT_GE(provider.last_messages.size(), 1);
     EXPECT_EQ(provider.last_messages[0].role,    "system");
@@ -116,7 +119,8 @@ TEST(LLMManagerTest, SendMessageWithEmptySession) {
     provider.Init("deepseek-chat", "https://api.deepseek.com", Config());
 
     auto messages = BuildTestMessageList("", session, "Hello world");
-    std::string reply = provider.SendMessage(messages);
+    std::string reply;
+    provider.SendMessage(messages, &reply);
 
     EXPECT_EQ(reply, "fake response");
     ASSERT_EQ(provider.last_messages.size(), 1);
@@ -144,7 +148,8 @@ TEST(LLMManagerTest, SendMessageStreamCallsCallback) {
             cb_called = true;
             if (done) done_called = true;
         });
-    std::string reply = provider.SendMessageStream(messages);
+    std::string reply;
+    provider.SendMessageStream(messages, &reply);
 
     EXPECT_EQ(reply, "streamed chunk");
     EXPECT_TRUE(cb_called);

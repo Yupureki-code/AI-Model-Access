@@ -13,10 +13,11 @@
 class ChatServerTest : public ::testing::Test {
 protected:
     void SetUp() override {
-        ASSERT_TRUE(dm.Initialize(":memory:"));
-        sm = new ns_ai_access::SessionManager(&dm);
-        lm = new ns_ai_access::LLMManager();
-        server = new ChatServer(sm, lm);
+        dm = std::make_shared<ns_ai_access::DataManager>();
+        ASSERT_TRUE(dm->Initialize(":memory:"));
+        sm = std::make_shared<ns_ai_access::SessionManager>(dm);
+        lm = std::make_shared<ns_ai_access::LLMManager>();
+        server = std::make_unique<ns_ai_access::ChatServer>(sm, lm);
         port = 19876;
         t = std::thread([this]() { server->Start(port); });
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
@@ -25,9 +26,6 @@ protected:
     void TearDown() override {
         server->Stop();
         if (t.joinable()) t.join();
-        delete server;
-        delete lm;
-        delete sm;
     }
 
     std::string CreateTestSession(httplib::Client& cli,
@@ -49,10 +47,10 @@ protected:
         return json["id"].asString();
     }
 
-    ns_ai_access::DataManager dm;
-    ns_ai_access::SessionManager* sm;
-    ns_ai_access::LLMManager* lm;
-    ChatServer* server;
+    std::shared_ptr<ns_ai_access::DataManager> dm;
+    std::shared_ptr<ns_ai_access::SessionManager> sm;
+    std::shared_ptr<ns_ai_access::LLMManager> lm;
+    std::unique_ptr<ns_ai_access::ChatServer> server;
     std::thread t;
     int port;
 };
@@ -177,7 +175,7 @@ TEST_F(ChatServerTest, InvalidRouteReturns404) {
 
 // T15 — SSE streaming verification:
 //
-// Manual curl test for SSE streaming endpoint:
+//   Manual curl test for SSE streaming endpoint:
 //
 //   # Step 1 — create a session
 //   SID=$(curl -s -X POST http://localhost:19876/api/sessions \
@@ -189,12 +187,12 @@ TEST_F(ChatServerTest, InvalidRouteReturns404) {
 //     -H "Content-Type: application/json" \
 //     -d '{"content": "Hello"}'
 //
-// Expected output (SSE frames):
-//   data: <chunk1>
-//   data: <chunk2>
-//   ...
-//   data: [DONE]
+//   Expected output (SSE frames):
+//     data: <chunk1>
+//     data: <chunk2>
+//     ...
+//     data: [DONE]
 //
-// Note: Requires a real LLM provider configured in LLMManager or a mock
-// provider that streams back data. Without a real provider the request will
-// time out or return empty.
+//   Note: Requires a real LLM provider configured in LLMManager or a mock
+//   provider that streams back data. Without a real provider the request will
+//   time out or return empty.

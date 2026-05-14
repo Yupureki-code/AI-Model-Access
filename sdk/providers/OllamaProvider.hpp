@@ -8,9 +8,14 @@
 
 namespace ns_ai_access
 {
+    /// Ollama LLM 提供商实现，支持同步与流式对话接口
     class OllamaProvider : public LLMProvider
     {
     public:
+        /// @brief 初始化 Ollama 提供商
+        /// @param model_name 模型名称（如 "llama3.2"）
+        /// @param endpoint Ollama 服务地址（如 "http://localhost:11434"）
+        /// @param config 生成配置参数
         void Init(const std::string& model_name,const std::string& endpoint,const Config& config)override
         {
             _model.provider = OLLAMA;
@@ -19,12 +24,17 @@ namespace ns_ai_access
             _config = config;
             _is_init = true;
         }
-        std::string SendMessage(const std::vector<Message>& messages)override
+
+        /// @brief 同步发送消息，等待完整回复
+        /// @param messages 对话上下文消息列表
+        /// @param reply 输出参数，接收模型完整回复
+        /// @return 请求成功且解析到有效内容时返回 true
+        bool SendMessage(const std::vector<Message>& messages,std::string* reply)override
         {
             if(!_is_init)
             {
                 logger(ns_log::ERROR)<<"provider未初始化!";
-                return "";
+                return false;
             }
             Json::Value out_json;
             Json::Value array(Json::arrayValue);
@@ -53,29 +63,45 @@ namespace ns_ai_access
             if(!response || response->status != 200)
             {
                 logger(ns_log::ERROR)<<"client Post失败!";
-                return "";
+                return false;
             }
             Json::Reader reader;
             Json::Value injson;
             if(!reader.parse(response->body,injson) || !injson.isObject())
             {
                 logger(ns_log::ERROR)<<"json解析失败!";
-                return "";
+                return false;
             }
             std::string in = injson["message"]["content"].asString();
             if(in.empty())
             {
                 logger(ns_log::ERROR)<<"json解析失败,没有正文!";
-                return "";
+                return false;
             }
-            return in;
+            *reply = in;
+            return true;
         }
-        std::string SendMessageStream(const std::vector<Message>& messages)override
+
+        /// @brief 流式发送消息，通过 SSE 逐片段接收回复
+        /// @param messages 对话上下文消息列表
+        /// @param reply 输出参数，流结束后填充完整回复
+        /// @return 连接成功且回复接收完成时返回 true
+        ///
+        /// Ollama 流式接口：
+        /// - POST /api/chat，body 中加 "stream": true
+        /// - 响应格式为每行一个 JSON 对象，以 "\n\n" 分隔
+        /// - 每个对象中 message.content 为内容片段
+        /// - 最后一个对象的 done 字段为 true
+        ///
+        /// 使用 httplib::Request::content_receiver 逐块接收，
+        /// 按 "\n\n" 分割后提取 data: 前缀中的 JSON，
+        /// 解析 message.content 片段并通过 _cb 回调上报。
+        bool SendMessageStream(const std::vector<Message>& messages,std::string* reply)override
         {
             if(!_is_init)
             {
                 logger(ns_log::ERROR)<<"provider未初始化!";
-                return "";
+                return false;
             }
 
             Json::Value out_json;
@@ -170,10 +196,10 @@ namespace ns_ai_access
                 {
                     logger(ns_log::ERROR)<<"client Post失败!";
                 }
-                return "";
+                return false;
             }
-
-            return result;
+            *reply = result;
+            return true;
         }
     };
 };

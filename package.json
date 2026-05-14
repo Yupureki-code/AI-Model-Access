@@ -1,0 +1,23 @@
+{
+  "name": "ai-model-access",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yupureki-code/AI-Model-Access.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Yupureki-code/AI-Model-Access/issues"
+  },
+  "homepage": "https://github.com/Yupureki-code/AI-Model-Access#readme",
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}

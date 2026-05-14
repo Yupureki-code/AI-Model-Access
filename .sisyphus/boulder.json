@@ -1,0 +1,23 @@
+{
+  "active_plan": "/home/yupureki/project/AI-Model-Access/.sisyphus/plans/frontend-model-upgrade.md",
+  "started_at": "2026-05-14T06:45:33.650Z",
+  "session_ids": [
+    "ses_1de8791ebfferxOBC5GF1rDziS"
+  ],
+  "session_origins": {
+    "ses_1de8791ebfferxOBC5GF1rDziS": "direct"
+  },
+  "plan_name": "frontend-model-upgrade",
+  "agent": "atlas",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "LLMManager 添加 `ListModels()` 和 `DiscoverOllamaModels()`",
+      "session_id": "ses_1dab81d62ffeR8wk8maKNW52L3",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-05-14T07:01:09.521Z"
+    }
+  }
+}

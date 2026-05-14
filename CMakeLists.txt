@@ -6,4 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 enable_testing()
 
+set(DB_PATH ${CMAKE_SOURCE_DIR}/data)
+
+configure_file(${CMAKE_SOURCE_DIR}/config.in.h ${CMAKE_SOURCE_DIR}/sdk/comm/config.h)
+
 add_subdirectory(sdk)

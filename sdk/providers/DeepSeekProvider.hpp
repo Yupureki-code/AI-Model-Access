@@ -18,13 +18,16 @@ namespace ns_ai_access
             _model.model_name = model_name;
             _model.endpoint = endpoint;
             _config = config;
-            _api_key = getenv("DEEPSEEK_API_KEY");
+            const char* key = getenv("DEEPSEEK_API_KEY");
+            _api_key = key ? key : "";
             _is_init = true;
         }
         std::string SendMessage(const std::vector<Message>& messages)override
         {
-            if(!_is_init)
+            if(!_is_init) {
                 logger(ns_log::ERROR)<<"provider未初始化!";
+                return "";
+            }
             Json::Value array(Json::arrayValue);
             for(auto & it : messages)
             {
@@ -48,8 +51,10 @@ namespace ns_ai_access
                 {"Content-Type", "application/json"}
             };
             auto response = client.Post("/v1/chat/completions",headers,request,"application/json");
-            if(!response || response->status != 200)
+            if(!response || response->status != 200) {
                 logger(ns_log::ERROR)<<"client Post失败!";
+                return "";
+            }
             Json::Reader reader;
             Json::Value injson;
             reader.parse(response->body,injson);

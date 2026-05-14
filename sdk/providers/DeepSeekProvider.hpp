@@ -1,3 +1,4 @@
+#pragma once
 #include "../comm/comm.hpp"
 #include <Logger/logstrategy.h>
 #include <cmath>

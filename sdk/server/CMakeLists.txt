@@ -1,7 +1,6 @@
 add_executable(ai_chat_server
     main.cpp
     ChatServer.hpp
-    ChatServer.cpp
 )
 
 target_include_directories(ai_chat_server PRIVATE

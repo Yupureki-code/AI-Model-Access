@@ -58,10 +58,9 @@ add_library(ai_sdk STATIC
     comm/comm.hpp
     providers/DeepSeekProvider.hpp
     providers/OllamaProvider.hpp
-    manager/DataManager.cpp
+    manager/DataManager.hpp
     manager/SessionManager.hpp
-    manager/SessionManager.cpp
-    manager/LLMManager.cpp
+    manager/LLMManager.hpp
 )
 
 target_include_directories(ai_sdk PUBLIC
@@ -82,6 +81,9 @@ target_link_libraries(ai_sdk PUBLIC
     Logger
     httplib::httplib
 )
+
+# ---- Server ----
+add_subdirectory(server)
 
 # ---- Tests ----
 add_subdirectory(test)

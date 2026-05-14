@@ -26,3 +26,14 @@ gtest_discover_tests(test_llm_manager)
 add_executable(test_session_manager test_session_manager.cpp)
 target_link_libraries(test_session_manager PRIVATE GTest::gtest_main ai_sdk)
 gtest_discover_tests(test_session_manager)
+
+# test_chat_server — ChatServer integration tests (HTTP)
+add_executable(test_chat_server
+    test_chat_server.cpp
+    ${CMAKE_SOURCE_DIR}/server/ChatServer.cpp
+)
+target_include_directories(test_chat_server PRIVATE
+    ${CMAKE_SOURCE_DIR}/server
+)
+target_link_libraries(test_chat_server PRIVATE GTest::gtest_main ai_sdk Threads::Threads)
+gtest_discover_tests(test_chat_server)
